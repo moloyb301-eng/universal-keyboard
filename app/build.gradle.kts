@@ -38,6 +38,9 @@ android {
         }
         release {
             isMinifyEnabled = false
+            // Same permanent key as debug, so installed copies update in place. Without
+            // the key (pull requests), fall back to the local debug key.
+            signingConfig = signingConfigs.getByName(if (stableKeystore != null) "stable" else "debug")
         }
     }
 

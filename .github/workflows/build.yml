@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build debug APK
+    name: Build release APK
     runs-on: ubuntu-latest
     # Only this job publishes (nightly and tagged releases), so it alone gets write access.
     permissions:
@@ -48,7 +48,7 @@ jobs:
         run: |
           if [ -z "$SIGNING_KEYSTORE_BASE64" ]; then
             if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
-              echo "::warning::No signing key available; building with a throwaway key (not published)."
+              echo "::warning::No signing key available; building with the local debug key (not published)."
               exit 0
             fi
             echo "::error::Signing key secrets are missing; refusing to publish an APK that can't update the installed app."
@@ -72,8 +72,8 @@ jobs:
             echo "name=0.1.0-dev.${GITHUB_RUN_NUMBER}+${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Build APK
-        run: gradle assembleDebug --stacktrace
+      - name: Build release APK
+        run: gradle assembleRelease --stacktrace
         env:
           VERSION_CODE: ${{ github.run_number }}
           VERSION_NAME: ${{ steps.version.outputs.name }}
@@ -83,7 +83,7 @@ jobs:
           VERSION_NAME: ${{ steps.version.outputs.name }}
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/universal-keyboard.apk
+          cp app/build/outputs/apk/release/app-release.apk dist/universal-keyboard.apk
           # Read by the in-app updater to decide whether an update is available.
           jq -n \
             --argjson code "$GITHUB_RUN_NUMBER" \
